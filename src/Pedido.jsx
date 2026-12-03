@@ -37,6 +37,7 @@ export default function Pedido() {
       <div className="onepage-copy">
         <h1>Quer sair<br/><span>comigo?</span></h1>
         <p className="onepage-details">Diamond Drinks <span>✦</span> sexta às <strong>20h</strong></p>
+        <p className="onepage-address">Av. dos Pinheirais, 10 · Neópolis, Natal</p>
         <p className="onepage-subtitle">Vamos tomar uns drinks que você merece e conversar bastante. Quero muito passar um tempinho com você.</p>
         {answer ? <div className="answer-note"><Heart size={18} fill="currentColor"/> Ebaaa, nos encontramos lá então. Um beijo bebê. te amo 🤠💞💘</div> : <div className="answer-actions"><button className="proposal-button yes-button" onClick={() => setAnswer("sim")}>Quero simm! te amo <Heart size={17} fill="currentColor"/></button><button className={`maybe-button runaway-no ${noPosition ? "is-running" : ""}`} style={noPosition ? { left: noPosition.left, top: noPosition.top } : undefined} onClick={event => { event.preventDefault(); dodgeNo(); }}>Hoje não… te odeio</button></div>}
         <p className="invite-fineprint"><span>*</span> Tudo bem me odiar bebe..</p>

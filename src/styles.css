@@ -25,6 +25,7 @@ h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
 .onepage-details { color:#f6e6cf; font-size:clamp(15px,2vw,20px); }
 .onepage-details span { margin:0 5px; color:#edbd7a; }
 .onepage-details strong { color:#f1c58d; }
+.onepage-address { margin-top:7px; color:#f0c891; font-size:clamp(11px,1.4vw,14px); letter-spacing:.01em; }
 .onepage-subtitle { margin-top:10px; color:#d5c5b5; font-size:12px; line-height:1.75; }
 .answer-actions { display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:25px; }
 .proposal-button { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:49px; padding:0 22px; border:1px solid #e5b78088; border-radius:5px; background:#654139; color:#f7efd9; font-size:12px; transition:transform .2s,background .2s; }
@@ -54,6 +55,7 @@ h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
  .onepage-copy h1 { margin:17px 0 12px; font-size:clamp(50px,13vw,72px); }
  .onepage-copy .proposal-kicker { font-size:9px; letter-spacing:.08em; }
  .onepage-details { font-size:15px; }
+ .onepage-address { margin-top:7px; font-size:11px; }
  .onepage-subtitle { font-size:11px; }
  .onepage-copy .answer-actions { gap:8px; margin-top:17px; }
  .onepage-copy .proposal-button { min-height:43px; padding:0 15px; font-size:11px; }
