@@ -48,7 +48,7 @@ export default function Pedido() {
       <video className="onepage-video" src="/convite-video.mp4" autoPlay muted loop playsInline aria-label="Vídeo surpresa para o convite" />
       <span className="onepage-doodle doodle-one" aria-hidden="true">✳</span><span className="onepage-doodle doodle-two" aria-hidden="true">♥</span>
     </section>
-    <div className="invite-player"><span>RAYE · Genesis</span><audio controls preload="metadata" aria-label="Tocar RAYE, Genesis"><source src="/convite-musica.m4a" type="audio/mp4"/>Seu navegador não suporta este áudio.</audio></div>
+    <div className="invite-player"><span>RAYE · Genesis</span><audio autoPlay controls preload="auto" aria-label="Tocar RAYE, Genesis"><source src="/convite-musica.m4a" type="audio/mp4"/>Seu navegador não suporta este áudio.</audio></div>
   </main>
   {noPosition && !answer && createPortal(refusalButton, document.body)}
   </>;
