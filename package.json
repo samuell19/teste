@@ -1,7 +1,7 @@
 {
   "name": "date",
   "version": "1.0.0",
-  "description": "A mobile point-and-click birthday castle with musical discoveries",
+  "description": "Convite para um encontro no Diamond Drinks",
   "private": true,
   "scripts": {
     "dev": "vite",
@@ -10,19 +10,18 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/samuell19/teste.git"
+    "url": "git+https://github.com/samuell19/testee2.git"
   },
   "keywords": [],
   "author": "",
   "license": "UNLICENSED",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/samuell19/teste/issues"
+    "url": "https://github.com/samuell19/testee2/issues"
   },
-  "homepage": "https://github.com/samuell19/teste#readme",
+  "homepage": "https://github.com/samuell19/testee2#readme",
   "dependencies": {
     "@vitejs/plugin-react": "^6.1.1",
-    "framer-motion": "^13.2.0",
     "lucide-react": "^1.52.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
