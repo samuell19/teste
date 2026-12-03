@@ -125,9 +125,8 @@ h1, h2, h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500
 .onepage-copy .answer-note { margin-top:20px; font-size:clamp(16px,2vw,20px); }
 .onepage-copy .invite-fineprint { max-width:380px; margin-top:15px; font-size:9px; }
 .onepage-copy .invite-fineprint span { color:#edbd7a; }
-.runaway-no { position:relative; z-index:10; transition:left .18s ease,top .18s ease,transform .18s ease; white-space:nowrap; }
+.runaway-no { position:relative; z-index:10; transition:left .2s ease,top .2s ease; white-space:nowrap; }
 .runaway-no.is-running { position:fixed; margin:0; z-index:20; }
-.runaway-no:hover { transform:scale(1.04); }
 .onepage-photo { position:absolute; z-index:1; width:clamp(150px,23vw,258px); padding:9px 9px 12px; border:1px solid #fff5dc; background:#f1e8d7; box-shadow:0 18px 46px #080a0977; object-fit:cover; }
 .photo-colica { left:4%; top:22%; transform:rotate(-8deg); }
 .photo-alien { right:5%; top:18%; width:clamp(120px,18vw,195px); transform:rotate(7deg); }
