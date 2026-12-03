@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Heart, Sparkles } from "lucide-react";
 
 const fotos = [
@@ -27,8 +28,10 @@ export default function Pedido() {
     const { left, top } = available[Math.floor(Math.random() * available.length)] || corners[0];
     setNoPosition({ left, top });
   };
+  const refusalButton = <button className={`maybe-button runaway-no ${noPosition ? "is-running" : ""}`} style={noPosition ? { left: noPosition.left, top: noPosition.top } : undefined} onClick={event => { event.preventDefault(); dodgeNo(); }}>Hoje não… te odeio</button>;
 
-  return <main className="proposal-page bar-invite">
+  return <>
+  <main className="proposal-page bar-invite">
     <div className="proposal-stars" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: `${(i * 43 + 7) % 100}%`, top: `${(i * 67 + 9) % 100}%`, animationDelay: `${-(i % 7)}s` }} />)}</div>
     <div className="bar-glow" aria-hidden="true" />
     <header className="proposal-header"><span><Heart size={16} fill="currentColor" /> </span><span></span></header>
@@ -39,11 +42,13 @@ export default function Pedido() {
         <p className="onepage-details">Diamond Drinks <span>✦</span> sexta às <strong>20h</strong></p>
         <p className="onepage-address">Av. dos Pinheirais, 10 · Neópolis, Natal</p>
         <p className="onepage-subtitle">Vamos tomar uns drinks que você merece e conversar bastante. Quero muito passar um tempinho com você.</p>
-        {answer ? <div className="answer-note"><Heart size={18} fill="currentColor"/> Ebaaa, nos encontramos lá então. Um beijo bebê. te amo 🤠💞💘</div> : <div className="answer-actions"><button className="proposal-button yes-button" onClick={() => setAnswer("sim")}>Quero simm! te amo <Heart size={17} fill="currentColor"/></button><button className={`maybe-button runaway-no ${noPosition ? "is-running" : ""}`} style={noPosition ? { left: noPosition.left, top: noPosition.top } : undefined} onClick={event => { event.preventDefault(); dodgeNo(); }}>Hoje não… te odeio</button></div>}
+        {answer ? <div className="answer-note"><Heart size={18} fill="currentColor"/> Ebaaa, nos encontramos lá então. Um beijo bebê. te amo 🤠💞💘</div> : <div className="answer-actions"><button className="proposal-button yes-button" onClick={() => setAnswer("sim")}>Quero simm! te amo <Heart size={17} fill="currentColor"/></button>{!noPosition && refusalButton}</div>}
         <p className="invite-fineprint"><span>*</span> Tudo bem me odiar bebe..</p>
       </div>
       <video className="onepage-video" src="/convite-video.mp4" autoPlay muted loop playsInline aria-label="Vídeo surpresa para o convite" />
       <span className="onepage-doodle doodle-one" aria-hidden="true">✳</span><span className="onepage-doodle doodle-two" aria-hidden="true">♥</span>
     </section>
-  </main>;
+  </main>
+  {noPosition && !answer && createPortal(refusalButton, document.body)}
+  </>;
 }

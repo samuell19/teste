@@ -33,7 +33,7 @@ h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
 .yes-button { background:#65724d; border-color:#e0d49e; }
 .maybe-button { padding:12px;color:#d5ddcb;font-size:11px;text-decoration:underline;text-underline-offset:4px; }
 .runaway-no { position:relative; z-index:10; transition:left .2s ease,top .2s ease; white-space:nowrap; }
-.runaway-no.is-running { position:fixed; margin:0; z-index:20; }
+.runaway-no.is-running { position:fixed; margin:0; z-index:10000; }
 .onepage-copy .runaway-no { padding:12px 16px; border:1px solid #e2b477a8; border-radius:999px; background:#704439; color:#fff0dc; font-size:12px; font-weight:600; text-decoration:none; box-shadow:0 5px 18px #160c0b66,inset 0 1px #fff3dc24; }
 .onepage-copy .runaway-no:hover { background:#80503e; box-shadow:0 7px 22px #160c0b88,inset 0 1px #fff3dc35; }
 .onepage-copy .runaway-no:focus-visible { outline:2px solid #f1c58d; outline-offset:3px; }
