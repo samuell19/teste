@@ -27,6 +27,8 @@ h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
 .onepage-details strong { color:#f1c58d; }
 .onepage-address { margin-top:7px; color:#f0c891; font-size:clamp(11px,1.4vw,14px); letter-spacing:.01em; }
 .onepage-subtitle { margin-top:10px; color:#d5c5b5; font-size:12px; line-height:1.75; }
+.invite-player { width:min(100%,340px); margin:13px auto 0; color:#edc992; font-size:10px; text-align:left; }
+.invite-player audio { display:block; width:100%; height:34px; margin-top:3px; accent-color:#c79b69; }
 .answer-actions { display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:25px; }
 .proposal-button { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:49px; padding:0 22px; border:1px solid #e5b78088; border-radius:5px; background:#654139; color:#f7efd9; font-size:12px; transition:transform .2s,background .2s; }
 .proposal-button:hover { transform:translateY(-2px); background:#785142; }
@@ -56,6 +58,8 @@ h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
  .onepage-details { font-size:15px; }
  .onepage-address { margin-top:7px; font-size:11px; }
  .onepage-subtitle { font-size:11px; }
+ .invite-player { margin-top:9px; }
+ .invite-player audio { height:32px; }
  .onepage-copy .answer-actions { gap:8px; margin-top:17px; }
  .onepage-copy .proposal-button { min-height:43px; padding:0 15px; font-size:11px; }
  .onepage-copy .maybe-button { font-size:11px; }

@@ -42,6 +42,7 @@ export default function Pedido() {
         <p className="onepage-details">Diamond Drinks <span>✦</span> sexta às <strong>20h</strong></p>
         <p className="onepage-address">Av. dos Pinheirais, 10 · Neópolis, Natal</p>
         <p className="onepage-subtitle">Vamos tomar uns drinks que você merece e conversar bastante. Quero muito passar um tempinho com você.</p>
+        <div className="invite-player"><span>RAYE · Genesis</span><audio controls preload="metadata" aria-label="Tocar RAYE, Genesis"><source src="/convite-musica.m4a" type="audio/mp4"/>Seu navegador não suporta este áudio.</audio></div>
         {answer ? <div className="answer-note"><Heart size={18} fill="currentColor"/> Ebaaa, nos encontramos lá então. Um beijo bebê. te amo 🤠💞💘</div> : <div className="answer-actions"><button className="proposal-button yes-button" onClick={() => setAnswer("sim")}>Quero simm! te amo <Heart size={17} fill="currentColor"/></button>{!noPosition && refusalButton}</div>}
         <p className="invite-fineprint"><span>*</span> Tudo bem me odiar bebe..</p>
       </div>
