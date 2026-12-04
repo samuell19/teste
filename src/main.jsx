@@ -1,10 +1,10 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import Pedido from "./Pedido.jsx";
+import BarGame from "./BarGame.jsx";
 import "./styles.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Pedido />
+    <BarGame />
   </React.StrictMode>,
 );

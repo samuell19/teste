@@ -1,7 +1,7 @@
 {
   "name": "date",
   "version": "1.0.0",
-  "description": "Convite para um encontro no Diamond Drinks",
+  "description": "Pixel-art burlesque bar exploration game",
   "private": true,
   "scripts": {
     "dev": "vite",
