@@ -1,0 +1,19 @@
+# Sprites de dança da Ester
+
+Criados com ImageGen integrado a partir das contact sheets fornecidas. Arquivos finais: `ester-dance.png` e `ester-turbante-dance.png`, ambos 1774 × 887, com quatro colunas e duas linhas. As imagens originais de movimento não foram alteradas. A coreografia combina oito poses novas por roupa com entrada e saída usando as animações originais.
+
+## Ester padrão — prompt de geração
+
+Create a production game sprite animation atlas: EXACTLY 4 columns by 2 rows of 8 equally sized cells, no gaps, no labels, no grid lines. Use reference only for pixel-art identity and green outfit of Ester, an ADULT woman performer, short blonde hair, green draped top, dark olive skirt, dark shoes. Eight FULL BODY poses for a playful NON-SEXUAL theatrical acrobatic pole SPORT routine, fully clothed throughout: row1 left to right: graceful standing salute with one arm high; upright reach right hand overhead at centerline; athletic side lean while holding imaginary pole overhead, one bent knee; elegant lifted leg side spin upright. Row2: reverse side lean holding overhead, knees bent like a suspended carousel turn; controlled upright landing feet crossed; theatrical side step arms open; final standing bow. All 8 figures same scale, same baseline, same pixel density and identity. Each cell contains ONE centered isolated figure, generous equal margins; hands grip imaginary pole on cell centerline; DO NOT DRAW A POLE. Crisp low-resolution pixel art, clean outline, true transparent background, no scene, no props, no text. No nudity or suggestive poses. Landscape 4:2 atlas.
+
+## Ester fantasia — prompt de geração
+
+Create a production game sprite animation atlas: EXACTLY 4 columns by 2 rows of 8 equally sized cells, no gaps, no labels, no grid lines. Reference is identity and outfit reference for Ester, an ADULT woman performer in cute pixel art: pink turban, blonde fringe, pink theatrical dress with pearl necklace and white feather shoulder trim, opaque light gray tights, pink shoes. Eight FULL BODY poses for playful NON-SEXUAL theatrical acrobatic pole SPORT routine, fully clothed throughout: row1 left to right: graceful standing salute with one arm high; upright reach right hand overhead at centerline; athletic side lean while holding imaginary pole overhead, one bent knee; elegant lifted leg side spin upright. Row2: reverse side lean holding overhead, knees bent like suspended carousel turn; controlled upright landing feet crossed; theatrical side step arms open; final standing bow. All 8 figures same scale, same baseline, same pixel density and identity. Each cell contains ONE centered isolated figure with generous equal margins; hands grip imaginary pole on cell centerline; DO NOT DRAW A POLE. Crisp low-resolution pixel art, clean outline, true transparent background, no scene, no props, no text. No nudity or suggestive poses. Landscape 4:2 atlas.
+
+## Limpeza do padrão
+
+Background extraction cleanup ONLY. Preserve all eight fully clothed adult theatrical acrobatic dance character poses and exact 4 by 2 grid positions. Remove ALL red and yellow fringe pixels and background noise outside the character outlines. True alpha=0 transparency outside the clean characters, no shadows or colored halos. Same composition and poses, no text or additions. Transparent PNG.
+
+## Limpeza da fantasia
+
+Background extraction ONLY. Remove ALL white and gray background, shadows, color noise and halos from this 4 by 2 sprite atlas. Keep exactly the eight fully clothed adult theatrical dance character poses, identical pixels and positions, same 4 by 2 grid and exact composition. True clean alpha=0 transparent everywhere outside character outlines. No shadows, no background texture, no additions. Do not change outfit, face, pose, framing or grid. Output transparent PNG.

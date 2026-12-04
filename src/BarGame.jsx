@@ -1,6 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookHeart, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Martini, Music2, Theater, X } from "lucide-react";
+import { createApplauseAudio } from "./applauseAudio.js";
+import StagePerformance from "./StagePerformance.jsx";
+import usePlayerMovement from "./usePlayerMovement.js";
+import GirlSprite from "./EsterSprite.jsx";
+import { BookHeart, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Martini, Music2, Shirt, Theater, X } from "lucide-react";
 
 const memories = [
   { image: "/memoria-lado-a-lado.png", title: "Sempre do seu lado", text: "Até nos dias de cólica: plantão do carinho ativado 🐺" },
@@ -11,11 +15,17 @@ const songs = [
   { title: "Genesis", artist: "RAYE", src: "/music/raye-genesis.m4a" },
   { title: "Dinner & Diatribes", artist: "Hozier", src: "/music/hozier-dinner-diatribes.m4a" },
 ];
+const costumes = [
+  { id: "ester", name: "Ester · Padrão", description: "O visual original da Ester, com blusa verde e saia.", sprite: "/characters/ester.png", top: "#88966b", bottom: "#3e452c", shoes: "#594336", trim: "#e8d9ab" },
+  { id: "ester-turbante", name: "Ester · Fantasia", description: "Turbante rosa, fantasia e meia-calça clara.", sprite: "/characters/ester-turbante.png", top: "#ed608c", bottom: "#e3d6dd", shoes: "#dd416a", trim: "#ffe1b2" },
+];
+
 const spots = [
   { id: "jukebox", name: "Jukebox", x: 12, y: 73, type: "music", icon: Music2 },
   { id: "memories", name: "Cabine das memórias", x: 30, y: 74, type: "memories", icon: BookHeart },
   { id: "stage", name: "Palco burlesco", x: 53, y: 69, type: "stage", icon: Theater },
   { id: "bartender", name: "Barman", x: 81, y: 71, type: "bartender", icon: Martini },
+  { id: "wardrobe", name: "Figurino", x: 92, y: 85, type: "wardrobe", icon: Shirt },
 ];
 
 function RoomArt() {
@@ -57,20 +67,9 @@ function RoomArt() {
     <path d="M451 368H749V389H451Z" fill="#d45c9d"/><path d="M431 389H769V412H431Z" fill="#984784"/><path d="M405 412H795V433H405Z" fill="#63315e"/>
     <path d="M443 390H757M420 415H780" stroke="#f1c38c" strokeWidth="3" opacity=".9"/>
     <g fill="#ffe5a3"><path d="M450 386h9v6h-9zM475 386h9v6h-9zM500 386h9v6h-9zM525 386h9v6h-9zM550 386h9v6h-9zM575 386h9v6h-9zM600 386h9v6h-9zM625 386h9v6h-9zM650 386h9v6h-9zM675 386h9v6h-9zM700 386h9v6h-9zM725 386h9v6h-9z"/></g>
-    <rect x="522" y="172" width="9" height="192" fill="#efca9a"/><rect x="669" y="172" width="9" height="192" fill="#efca9a"/><path d="M524 175H527V356H524ZM671 175H674V356H671Z" fill="#fff1d5"/>
-    <ellipse cx="527" cy="177" rx="34" ry="18" fill="url(#lamp)" opacity=".74"/><ellipse cx="674" cy="177" rx="34" ry="18" fill="url(#lamp)" opacity=".74"/>
-    <path d="M517 365H535V373H517ZM664 365H682V373H664Z" fill="#e7bb8e"/>
-
-    {/* burlesque performer sprite */}
-    <g className="dancer-art" shapeRendering="crispEdges">
-      <path d="M588 232Q573 247 580 276L574 311 588 317 600 285 613 315 628 311 619 272Q628 248 609 232Z" fill="#171120"/>
-      <path d="M590 226H614V251H590Z" fill="#d99372"/><path d="M587 231H593V247H587ZM611 231H617V247H611Z" fill="#bd795f"/>
-      <path d="M587 218Q588 202 602 200Q618 202 618 221L612 231H590Z" fill="#241326"/><path d="M590 210Q600 197 614 210L619 218H586Z" fill="#34203e"/><path d="M592 220H598V223H592ZM607 220H613V223H607Z" fill="#27142a"/><path d="M600 229H606V232H600Z" fill="#a84a71"/>
-      <path d="M584 241 594 235 600 244 606 235 617 241 613 267 589 267Z" fill="#c63d84"/><path d="M594 237 600 244 606 237 608 254H592Z" fill="#ef71ae"/><path d="M597 246H603V261H597Z" fill="#ffe0a5"/><path d="M589 261H613L617 269 607 274 600 267 593 274 585 269Z" fill="#25172f"/>
-      <path d="M589 242 578 249 571 229 565 210 571 208 581 226 592 236Z" fill="#d99372"/><path d="M571 210 564 207 560 200 565 196 572 201 577 209Z" fill="#d99372"/><path d="M615 240 628 247 635 230 642 212 636 208 626 226 612 235Z" fill="#d99372"/><path d="M640 212 646 207 648 200 643 197 637 203 634 210Z" fill="#d99372"/>
-      <path d="M581 274 594 271 598 284 592 300 588 316 578 315 582 294 575 282Z" fill="#df9e7a"/><path d="M609 272 621 275 628 286 619 299 616 316 606 315 610 294 601 283Z" fill="#df9e7a"/><path d="M578 312H590V319H576ZM606 312H619V319H604Z" fill="#29162e"/>
-      <path d="M570 206 563 203 558 198 562 193 570 197 575 202ZM642 209 650 204 654 198 650 194 643 199 638 204Z" fill="#f7d38c"/>
-    </g>
+    <rect x="596" y="172" width="8" height="199" fill="#d6b58e"/><rect x="598" y="175" width="3" height="192" fill="#fff1d5"/>
+    <ellipse cx="600" cy="173" rx="28" ry="14" fill="url(#lamp)" opacity=".7"/>
+    <path d="M589 369H611V375H589Z" fill="#e7bb8e"/>
 
     {/* chandelier and framed art */}
     <path d="M600 34V56M566 56H634M574 56 562 78M590 56 584 82M610 56 616 82M626 56 638 78" stroke="#e8c286" strokeWidth="4"/>
@@ -78,6 +77,7 @@ function RoomArt() {
     <rect x="66" y="113" width="136" height="114" fill="#21142b" stroke="#a57188" strokeWidth="5"/><rect x="74" y="121" width="120" height="98" fill="#532b4c" stroke="#d7aa8b" strokeWidth="3"/><path d="M86 206Q101 177 126 185Q148 152 181 203Z" fill="#8a5478"/><circle cx="143" cy="151" r="14" fill="#edba96"/><path d="M126 147Q143 124 162 147L157 158H131Z" fill="#281627"/><path d="M116 204Q137 172 169 205Z" fill="#b34b84"/><text x="134" y="240" textAnchor="middle" fill="#e5b9cd" fontSize="11" fontFamily="monospace">LA DIVA</text>
     <rect x="1000" y="108" width="130" height="108" fill="#21142b" stroke="#a57188" strokeWidth="5"/><rect x="1008" y="116" width="114" height="92" fill="#48264d" stroke="#d7aa8b" strokeWidth="3"/><path d="M1020 196Q1042 163 1060 179Q1081 140 1110 194Z" fill="#785079"/><circle cx="1070" cy="151" r="12" fill="#eab48d"/><path d="M1058 149Q1069 132 1084 148L1081 158H1061Z" fill="#241421"/><text x="1065" y="230" textAnchor="middle" fill="#e5b9cd" fontSize="11" fontFamily="monospace">MIDNIGHT</text>
 
+    <g transform="translate(35.4 139.5) scale(.7)">
     {/* jukebox with neon glass, records, trim and coin slot */}
     <path d="M44 250Q44 218 76 218H160Q192 218 192 250V459H44Z" fill="#180f21" stroke="#c68a9e" strokeWidth="5"/><path d="M53 252Q53 229 76 229H160Q183 229 183 252V450H53Z" fill="url(#mahogany)" stroke="#f1ca98" strokeWidth="3"/><path d="M65 250Q65 239 79 239H157Q171 239 171 253V280H65Z" fill="#30203e" stroke="#f493ca" strokeWidth="3"/>
     <path d="M73 248Q117 224 164 248V270H73Z" fill="#6e347c"/><path d="M81 247Q117 230 156 247" fill="none" stroke="#ffb1da" strokeWidth="4"/>
@@ -85,6 +85,7 @@ function RoomArt() {
     <rect x="72" y="399" width="92" height="31" fill="#26152e" stroke="#c478a8" strokeWidth="2"/><path d="M82 410H108M82 417H100" stroke="#e6bbcf" strokeWidth="2"/><circle cx="146" cy="414" r="6" fill="#f2d19b"/><rect x="105" y="439" width="24" height="5" fill="#f2d19b"/>
     <text x="118" y="207" textAnchor="middle" fill="#ffd0ea" fontSize="14" fontFamily="monospace" letterSpacing="2">JUKEBOX</text>
 
+    </g>
     {/* velvet booth and little table */}
     <path d="M205 386Q205 362 231 362H311Q338 362 338 389V444H205Z" fill="#5c275b" stroke="#c27b9e" strokeWidth="4"/><path d="M217 390Q217 378 234 378H305Q326 378 326 396V429H217Z" fill="#943b76"/><path d="M224 386V430M313 385V430" stroke="#e6a5c4" strokeWidth="4"/><path d="M207 438H337V452H207Z" fill="#36203f"/><path d="M217 451V468M326 451V468" stroke="#d8a87f" strokeWidth="5"/>
     <ellipse cx="370" cy="438" rx="45" ry="11" fill="#23142d"/><path d="M329 424H411L401 434H338Z" fill="#e4b879" stroke="#ffe1a4" strokeWidth="3"/><path d="M344 434V462M397 434V462" stroke="#c08b77" strokeWidth="5"/><path d="M362 397H378L375 420H365Z" fill="#c4559c"/><path d="M362 398H378M365 404H375" stroke="#f5c1df" strokeWidth="2"/><path d="M360 396 370 379 380 396Z" fill="#ff8ec3"/>
@@ -94,22 +95,22 @@ function RoomArt() {
     <path d="M820 214H1172V222H820ZM820 273H1172V282H820Z" fill="#c18988"/><path d="M824 218H1168V222H824ZM824 278H1168V282H824Z" fill="#f0c18a"/>
     <g stroke="#d7a98d" strokeWidth="2"><path d="M843 187H858V213H843Z" fill="#65b38e"/><path d="M849 171H854V187H849Z" fill="#7cd1a5"/><path d="M875 174H893V213H875Z" fill="#be496e"/><path d="M882 159H887V174H882Z" fill="#f28da5"/><path d="M909 183H929V213H909Z" fill="#8b5abd"/><path d="M916 165H922V183H916Z" fill="#d1a5ee"/><path d="M946 170H964V213H946Z" fill="#d49b4b"/><path d="M952 155H958V170H952Z" fill="#f6d28f"/><path d="M982 181H1000V213H982Z" fill="#477eaf"/><path d="M988 164H994V181H988Z" fill="#78bfdf"/><path d="M1020 167H1040V213H1020Z" fill="#8b3b75"/><path d="M1027 151H1033V167H1027Z" fill="#df8ab9"/><path d="M1060 182H1077V213H1060Z" fill="#5b9d70"/><path d="M1066 166H1072V182H1066Z" fill="#9bd58d"/><path d="M1097 171H1117V213H1097Z" fill="#a23e5d"/><path d="M1104 155H1110V171H1104Z" fill="#ffb373"/><path d="M1137 186H1154V213H1137Z" fill="#a177c2"/><path d="M1142 169H1148V186H1142Z" fill="#dfbee7"/></g>
     <g stroke="#fff0c5" strokeOpacity=".6" strokeWidth="2"><path d="M846 190V207M879 177V207M912 186V207M950 174V207M986 185V207M1024 171V207M1063 186V207M1100 175V207M1140 189V207"/></g>
-    <path d="M800 322H1200V474H800Z" fill="url(#barFront)" stroke="#c881a1" strokeWidth="4"/><path d="M788 310H1200V334H788Z" fill="#a94e83" stroke="#f4c990" strokeWidth="3"/><path d="M798 316H1197" stroke="#f7d7a0" strokeWidth="4"/>
-    <path d="M820 335V463M1180 335V463" stroke="#d496a7" strokeWidth="3" opacity=".7"/>
-    <path d="M827 461H1200V482H827Z" fill="#26152e"/><path d="M844 482V519M1170 482V519" stroke="#b37a83" strokeWidth="8"/>
-    <path d="M841 305H864L860 321H845ZM882 301H899L896 320H885ZM911 307H932L928 321H915Z" fill="#f5dcaf" stroke="#fff2ce" strokeWidth="2"/><path d="M850 286 858 306H846ZM889 283 897 303H885ZM919 288 927 307H913Z" fill="#e2a5d2"/>
+    <g className="reference-bartender"><image href="/characters/bartender.png" x="968" y="277" width="130" height="130" preserveAspectRatio="xMidYMax meet"/></g>
+    <path d="M800 394H1200V474H800Z" fill="url(#barFront)" stroke="#c881a1" strokeWidth="4"/>
+    <path d="M788 380H1200V395H788Z" fill="#a94e83" stroke="#f4c990" strokeWidth="3"/><path d="M798 384H1197" stroke="#f7d7a0" strokeWidth="3"/>
+    <path d="M820 398V465M1180 398V465" stroke="#d496a7" strokeWidth="3" opacity=".7"/>
+    <path d="M827 468H1200V480H827Z" fill="#26152e"/>
+    <g transform="translate(0 95) scale(1 .9)"><path d="M862 311 875 287 889 311Z" fill="#78bf9b" stroke="#f0ddb0" strokeWidth="2"/><path d="M873 286 878 276" stroke="#e7b883" strokeWidth="3"/><path d="M900 307 912 287 924 307Z" fill="#a579c5" stroke="#f0ddb0" strokeWidth="2"/></g>
+    <text x="1000" y="438" textAnchor="middle" fill="#ffdaec" fontSize="11" fontFamily="monospace" letterSpacing="2">THE VELVET BAR</text>
 
-    {/* bartender sprite: hair, face, waistcoat, bow tie, apron and shaker */}
-    <g className="bartender-art" transform="translate(417 121) scale(.6)" shapeRendering="crispEdges">
-      <path d="M1014 274Q1013 239 1044 235Q1074 239 1072 276L1067 294H1018Z" fill="#20132a"/><path d="M1022 258H1064V293H1022Z" fill="#d59b78"/><path d="M1018 258H1024V286H1018ZM1063 256H1069V284H1063Z" fill="#bd805f"/><path d="M1023 248Q1039 231 1064 247L1070 263H1019Z" fill="#292039"/><path d="M1027 266H1034V270H1027ZM1050 266H1057V270H1050Z" fill="#26162b"/><path d="M1039 272H1044V281H1039Z" fill="#ba705d"/><path d="M1034 285H1048V289H1034Z" fill="#f1cb9a"/>
-      <path d="M1010 295 1023 287H1062L1076 297V330H1008Z" fill="#52264d"/><path d="M1023 292H1039L1035 323H1016ZM1047 292H1062L1070 323H1043Z" fill="#ae4e82"/><path d="M1037 295H1048V308H1037Z" fill="#f3d39b"/><path d="M1039 298H1046V303H1039Z" fill="#e175aa"/>
-      <path d="M1011 300 996 308 982 300 978 307 997 323 1017 313ZM1073 301 1087 309 1101 294 1108 299 1094 320 1070 316Z" fill="#d59b78"/><path d="M1005 310 995 317 987 310M1080 310 1091 315 1098 306" fill="none" stroke="#f0c092" strokeWidth="3"/>
-      <path d="M982 296 988 299 985 310 978 308Z" fill="#e8d8f5"/><path d="M976 293H985V299H976Z" fill="#c7a7df"/><path d="M977 291H984V294H977Z" fill="#f0ebf8"/>
-      <path d="M1007 327H1077V337H1007Z" fill="#d3a45f"/><path d="M1012 338H1072V371H1012Z" fill="#3a1c3c"/><path d="M1021 345H1063V365H1021Z" fill="#682c5f"/><path d="M1028 350H1056V357H1028Z" fill="#d989b9"/><path d="M1040 344V366" stroke="#efc180" strokeWidth="3"/>
+    {/* entrance to the dressing room */}
+    <g>
+      <path d="M1040 482H1180V637H1040Z" fill="#160e20" stroke="#edc894" strokeWidth="5"/>
+      <path d="M1049 492H1110L1090 627H1049ZM1171 492H1112L1130 627H1171Z" fill="#943d78"/>
+      <path d="M1060 495V618M1159 495V618" stroke="#cc6c9c" strokeWidth="5"/>
+      <path d="M1040 637H1180V648H1040Z" fill="#c4919b"/>
+      <text x="1110" y="473" textAnchor="middle" fill="#ffd0ea" fontSize="12" fontFamily="monospace" letterSpacing="2">FIGURINO →</text>
     </g>
-    <path d="M800 322H1200V474H800Z" fill="url(#barFront)" stroke="#c881a1" strokeWidth="4"/><path d="M788 310H1200V334H788Z" fill="#a94e83" stroke="#f4c990" strokeWidth="3"/><path d="M798 316H1197" stroke="#f7d7a0" strokeWidth="4"/>
-    <path d="M862 311 875 287 889 311Z" fill="#78bf9b" stroke="#f0ddb0" strokeWidth="2"/><path d="M873 286 878 276" stroke="#e7b883" strokeWidth="3"/><path d="M900 307 912 287 924 307Z" fill="#a579c5" stroke="#f0ddb0" strokeWidth="2"/>
-    <text x="1054" y="398" textAnchor="middle" fill="#ffdaec" fontSize="13" fontFamily="monospace" letterSpacing="2">THE VELVET BAR</text>
 
     {/* framed photos, candlelight and tiny stage bulbs */}
     <g fill="#ffe7ad"><circle cx="229" cy="80" r="20" fill="url(#lamp)"/><circle cx="970" cy="82" r="20" fill="url(#lamp)"/><path d="M225 76H233V86H225Z"/><path d="M966 78H974V88H966Z"/></g>
@@ -119,42 +120,150 @@ function RoomArt() {
   </svg>;
 }
 
-function GirlSprite() {
-  return <svg className="girl-pixel" viewBox="0 0 32 48" shapeRendering="crispEdges" aria-hidden="true">
-    <rect x="10" y="2" width="12" height="5" fill="#24142d"/><rect x="7" y="7" width="18" height="13" fill="#392047"/><rect x="10" y="8" width="12" height="12" fill="#e9ad86"/><rect x="8" y="16" width="16" height="8" fill="#24142d"/><rect x="12" y="12" width="3" height="2" fill="#211426"/><rect x="19" y="12" width="3" height="2" fill="#211426"/><rect x="14" y="17" width="6" height="2" fill="#ad496d"/>
-    <rect x="9" y="23" width="14" height="12" fill="#b33e91"/><rect x="5" y="25" width="5" height="13" fill="#e9ad86"/><rect x="22" y="25" width="5" height="13" fill="#e9ad86"/><rect x="7" y="35" width="8" height="10" fill="#2d2141"/><rect x="17" y="35" width="8" height="10" fill="#2d2141"/><rect x="5" y="44" width="11" height="3" fill="#d884aa"/><rect x="16" y="44" width="11" height="3" fill="#d884aa"/><rect x="9" y="27" width="14" height="3" fill="#f2c58d"/>
+const wardrobeSpots = [
+  ...costumes.map((costume, index) => ({ id: costume.id, name: costume.name, x: 37 + index * (340 / 12), y: 65, type: "costume", icon: Shirt, costume })),
+  { id: "exit", name: "Voltar ao salão", x: 14, y: 76, type: "exit", icon: ChevronLeft },
+];
+
+function WardrobeArt({ costume }) {
+  return <svg className="room-art" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" aria-hidden="true">
+    <defs>
+      <pattern id="dressing-wall" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#3d254b"/><path d="M30 6 51 30 30 54 9 30Z" fill="none" stroke="#714463" strokeWidth="2"/></pattern>
+      <pattern id="dressing-floor" width="120" height="45" patternUnits="userSpaceOnUse"><rect width="120" height="45" fill="#513347"/><path d="M0 1H120M0 44H120M60 0V45" stroke="#9e687b" strokeWidth="2"/></pattern>
+    </defs>
+    <rect width="1200" height="700" fill="url(#dressing-wall)"/>
+    <rect y="410" width="1200" height="290" fill="url(#dressing-floor)"/>
+    <path d="M0 410H1200M20 30H1180V410H20Z" fill="none" stroke="#c4919b" strokeWidth="6"/>
+    <path d="M210 495H1000L1090 664H160Z" fill="#6d315d" stroke="#d7a078" strokeWidth="5"/><path d="M235 511H976L1042 644H194Z" fill="none" stroke="#a95b86" strokeWidth="3"/>
+    <text x="650" y="108" textAnchor="middle" fill="#f9d3a0" fontFamily="monospace" fontSize="28" letterSpacing="7">CAMARIM · FIGURINO</text>
+    <g transform="translate(57 163) scale(.65)"><path d="M95 210H230V466H95Z" fill="#180f23" stroke="#d7a078" strokeWidth="7"/><path d="M107 222H218V453H107Z" fill="#29192f"/>
+    <path d="M108 222H161L143 451H108ZM218 222H166L185 451H218Z" fill="#943d78"/><circle cx="202" cy="360" r="5" fill="#f4cf88"/>
+    <text x="163" y="192" textAnchor="middle" fill="#ffe2ac" fontSize="17" fontFamily="monospace">SALÃO ←</text></g>
+    {costumes.map((option, index) => <g key={option.id} transform={`translate(${387 + index * 340} 295) scale(.6)`}>
+      <path d="M0 211V0H190V211M-10 211H20M175 211H205" fill="none" stroke="#edc894" strokeWidth="6"/>
+      <path d="M95 2V22L52 45H138L95 22" fill="none" stroke="#edc894" strokeWidth="3"/>
+      <svg x="20" y="32" width="150" height="170" viewBox="0 0 192 208"><GirlSprite costume={option}/></svg>
+      <text x="95" y="241" textAnchor="middle" fill="#ffe1ef" fontSize="16" fontFamily="monospace">{option.name}</text>
+    </g>)}
+    <g transform="translate(378 147) scale(.65)"><path d="M1010 176H1150V406H1010Z" fill="#ab7884" stroke="#f4cf88" strokeWidth="6"/><path d="M1020 186H1140V395H1020Z" fill="#655573"/><path d="M1028 330 1128 205M1040 365 1130 253" stroke="#cfb3d6" strokeWidth="8" opacity=".3"/>
+    <svg x="1048" y="245" width="64" height="96" viewBox="0 0 32 48"><GirlSprite costume={costume}/></svg>
+    {[195, 240, 285, 330, 375].map(y => <g key={y} fill="#ffe7ad"><circle cx="1009" cy={y} r="5"/><circle cx="1151" cy={y} r="5"/></g>)}
+    <path d="M1010 412H1150V434H1010ZM1025 434V471M1135 434V471" stroke="#e1b98e" fill="#884570" strokeWidth="5"/>
+    </g>
+    <path d="M515 543H760V569H515Z" fill="#a15080" stroke="#e5ad9a" strokeWidth="4"/><path d="M529 570V595M745 570V595" stroke="#d4aa88" strokeWidth="7"/>
   </svg>;
 }
 
-function GuestSprite({ outfit = "#73375f", hair = "#2a1931" }) {
-  return <svg className="guest-sprite" viewBox="0 0 64 96" shapeRendering="crispEdges" aria-hidden="true">
+function GuestSprite({ outfit = "#73375f", hair = "#2a1931", applauding = false }) {
+  return <svg className={`guest-sprite ${applauding ? "is-clapping" : ""}`} viewBox="0 0 64 96" shapeRendering="crispEdges" aria-hidden="true">
     <path d="M17 23Q16 7 31 5Q48 6 48 24V48H15Z" fill={hair}/><path d="M19 18H45V39H19Z" fill="#dda884"/><path d="M17 20H21V37H17ZM44 19H48V35H44Z" fill="#bf8068"/>
     <path d="M16 14Q30 0 45 13L49 22H15Z" fill={hair}/><path d="M21 26H26V29H21ZM37 26H42V29H37Z" fill="#24162b"/><path d="M27 33H36V36H27Z" fill="#aa596c"/>
     <path d="M14 43 24 39 31 45 39 39 50 44 56 76H9Z" fill={outfit}/><path d="M24 40 31 46 38 40 42 52 20 52Z" fill="#f0cfaa"/><path d="M30 49H34V56H30Z" fill="#e6ad69"/><path d="M15 48 9 63 14 69 20 56M48 48 55 62 50 69 44 56" fill="#dda884"/>
     <path d="M10 73H54L59 88H5Z" fill={outfit}/><path d="M18 77H46L49 84H15Z" fill="#d797b5"/><path d="M12 88H29V94H9ZM35 88H53V94H33Z" fill="#261a32"/>
     <path d="M30 47H35V51H30ZM14 73H52" stroke="#f5d29a" strokeWidth="2"/>
+    {applauding && <g className="guest-clap"><path className="clap-hand-left" d="M16 50 26 42 33 47 25 57Z" fill="#edbc93"/><path className="clap-hand-right" d="M48 50 38 42 31 47 39 57Z" fill="#edbc93"/></g>}
   </svg>;
 }
 
+function BarLife({ applauding = false }) {
+  return <>
+    {applauding && <div className="bartender-ovation">Espetacular!<span>👏 👏</span></div>}
+    <div className="bar-chatter"><span>O de sempre? 🍸</span><span>Um brinde à noite!</span><span>Saindo mais uma rodada!</span></div>
+    {[{ id: "friends", x: 24, y: 76, line: "Essa música é a nossa! ♫", second: "Só mais um brinde…", color: "#9b476f" }, { id: "date", x: 65, y: 76, line: "Que noite boa… ✨", second: "Dois Velvet Kiss, por favor!", color: "#4c657e" }].map((table, index) => <div key={table.id} className={`social-table social-table-${index}`} style={{ left: `${table.x}%`, top: `${table.y}%` }}>
+      <div className="seated-guest seated-left"><GuestSprite outfit={table.color} applauding={applauding}/></div>
+      <div className="seated-guest seated-right"><GuestSprite outfit="#74618e" hair="#704334" applauding={applauding}/></div>
+      {applauding && <div className="audience-cheer">{index ? "Bravo! Mais uma!" : "Arrasou, Ester!"}<span>👏 👏 👏</span></div>}
+      <div className="table-speech"><span>{table.line}</span><span>{table.second}</span></div>
+      <div className="cafe-table"><i className="table-candle"/><span className="table-drink drink-one">🍸</span><span className="table-drink drink-two">🍹</span></div>
+    </div>)}
+    <div className="waiter-route" aria-label="Garçom circulando entre o bar e as mesas, entregando drinks">
+      <div className="waiter-speech"><span>Com licença! 🍸</span><span>Aqui estão os drinks!</span></div>
+      <img className="waiter-sprite" src="/characters/waiter.png?v=2" alt="" width="75" height="100" decoding="sync"/>
+      {applauding && <span className="staff-clapping">👏</span>}
+      <span className="waiter-shadow"/>
+    </div>
+  </>;
+}
+
+// Keep the scenery and ambient animations out of the player's frame updates.
+const BarScenery = memo(RoomArt);
+const WardrobeScenery = memo(WardrobeArt);
+const BarAtmosphere = memo(BarLife);
+
 export default function BarGame() {
-  const [player, setPlayer] = useState({ x: 52, y: 86 });
+  const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  useEffect(() => {
+    const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  const [room, setRoom] = useState("bar");
   const [panel, setPanel] = useState(null);
   const [song, setSong] = useState(songs[0]);
   const [memoriesFound, setMemoriesFound] = useState([]);
+  const [performance, setPerformance] = useState(null);
+  const [applauding, setApplauding] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const applauseAudio = useRef(null);
+  useEffect(() => () => applauseAudio.current?.dispose(), []);
+  const startApplause = useCallback(() => { setApplauding(true); applauseAudio.current?.play(); }, []);
   const [served, setServed] = useState(0);
+  const [costume, setCostume] = useState(costumes[0]);
+  const { player, setPlayer, motion, animate, directionControl } = usePlayerMovement(room, panel || performance !== null);
   const [note, setNote] = useState("Uma noite só de vocês está começando…");
 
-  const nearest = useMemo(() => spots.map(spot => ({ ...spot, distance: Math.hypot((spot.x - player.x) * .8, spot.y - player.y) })).sort((a, b) => a.distance - b.distance)[0], [player]);
+  const activeSpots = room === "wardrobe" ? wardrobeSpots : spots;
+  const nearest = useMemo(() => activeSpots.map(spot => ({ ...spot, distance: Math.hypot((spot.x - player.x) * .8, spot.y - player.y) })).sort((a, b) => a.distance - b.distance)[0], [player, activeSpots]);
   const canInteract = nearest?.distance < 22;
+  const worldWidth = Math.max(viewport.width, Math.max(440, viewport.height) * 12 / 7);
+  const cameraLeft = Math.min(0, Math.max(viewport.width - worldWidth, viewport.width / 2 - player.x / 100 * worldWidth));
+
+  const endPerformance = () => {
+    setApplauding(false);
+    applauseAudio.current?.stop();
+    setPerformance(null);
+    setPlayer({ x: 53, y: 70 });
+    setNote("Aplausos para a Ester! O palco está livre novamente ✨");
+  };
+  const startPerformance = () => {
+    applauseAudio.current?.dispose();
+    applauseAudio.current = createApplauseAudio();
+    setMuted(false);
+    setApplauding(false);
+    setPanel(null);
+    setPlayer({ x: 50, y: 70 });
+    setPerformance(0);
+    setNote("Ester entra em cena! ✨ A apresentação vai começar…");
+  };
 
   const openSpot = spot => {
+    if (performance !== null) return;
+    if (spot.type === "wardrobe") {
+      animate("waving", 700);
+      setRoom("wardrobe");
+      setPlayer({ x: 19, y: 77 });
+      setNote("Você entrou no camarim. Caminhe até as roupas e pressione E para vestir ✨");
+      return;
+    }
+    if (spot.type === "exit") {
+      animate("waving", 700);
+      setRoom("bar");
+      setPlayer({ x: 89, y: 85 });
+      setNote("De volta ao salão, com o figurino escolhido ✨");
+      return;
+    }
+    if (spot.type === "costume") {
+      setCostume(spot.costume);
+      animate("jumping", 650);
+      setNote(`Você vestiu ${spot.costume.name}. ${spot.costume.description}`);
+      return;
+    }
     setPlayer({ x: spot.x, y: spot.y });
     setPanel(spot.type);
     if (spot.type === "bartender") setNote("O barman já está polindo um copo pra vocês.");
     if (spot.type === "stage") setNote("As cortinas se abrem. O show começa sob a luz violeta.");
   };
 
-  const move = (dx, dy) => setPlayer(current => ({ x: Math.max(5, Math.min(95, current.x + dx)), y: Math.max(62, Math.min(91, current.y + dy)) }));
   const interact = () => {
     if (!canInteract) return;
     openSpot(nearest);
@@ -162,34 +271,37 @@ export default function BarGame() {
 
   useEffect(() => {
     const keydown = event => {
+      if (performance !== null) { if (event.key === "Escape") endPerformance(); return; }
       if (panel) { if (event.key === "Escape") setPanel(null); return; }
-      const moves = { ArrowLeft: [-3.5, 0], a: [-3.5, 0], A: [-3.5, 0], ArrowRight: [3.5, 0], d: [3.5, 0], D: [3.5, 0], ArrowUp: [0, -3], w: [0, -3], W: [0, -3], ArrowDown: [0, 3], s: [0, 3], S: [0, 3] };
-      if (moves[event.key]) { event.preventDefault(); move(...moves[event.key]); }
-      if (event.key === "e" || event.key === "E" || event.key === "Enter") interact();
+      if (!event.repeat && (event.key.toLowerCase() === "e" || event.key === "Enter")) { event.preventDefault(); interact(); }
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [panel, player, canInteract, nearest]);
+  }, [panel, player, canInteract, nearest, room, performance]);
 
-  return <main className="burlesque-game">
-    <div className="room-world" style={{ "--camera-shift": `${50 - player.x}%` }}>
-      <RoomArt />
+  return <main className={`burlesque-game ${performance !== null ? "is-performing" : ""} ${applauding ? "is-applauding" : ""}`}>
+    <div className="room-world" style={{ width: worldWidth, left: cameraLeft }}>
+      {room === "wardrobe" ? <WardrobeScenery costume={costume}/> : <BarScenery />}
       <div className="room-shade" />
-      <div className="crowd-guest guest-one"><GuestSprite outfit="#65304f" hair="#28172d"/></div><div className="crowd-guest guest-two"><GuestSprite outfit="#363463" hair="#4d263e"/></div>
-      <div className="bar-girl" style={{ left: `${player.x}%`, top: `${player.y}%` }}><GirlSprite/><span>VOCÊ</span></div>
-      {spots.map(spot => { const Icon = spot.icon; const near = nearest?.id === spot.id && canInteract; return <button key={spot.id} className={`world-hotspot ${near ? "is-near" : ""}`} style={{ left: `${spot.x}%`, top: `${spot.y - 8}%` }} onClick={() => openSpot(spot)} aria-label={`Explorar: ${spot.name}`}><i><Icon size={16}/></i><span>{spot.name}</span></button>; })}
-      {canInteract && !panel && <button className="interact-prompt" style={{ left: `${player.x}%`, top: `${player.y - 9}%` }} onClick={interact}><kbd>E</kbd> {nearest.name}</button>}
+      {room === "bar" && <BarAtmosphere applauding={applauding}/>}
+      {performance !== null && <StagePerformance costume={costume} onComplete={endPerformance} onApplause={startApplause}/>}
+      <div hidden={performance !== null} className="bar-girl" style={{ left: `${player.x}%`, top: `${player.y}%`, zIndex: Math.round(player.y * 10) }}><GirlSprite costume={costume} animation={panel ? "waiting" : motion}/><span>ESTER</span></div>
+      {performance === null && activeSpots.map(spot => { const Icon = spot.icon; const near = nearest?.id === spot.id && canInteract; return <button key={spot.id} className={`world-hotspot ${near ? "is-near" : ""}`} style={{ left: `${spot.x}%`, top: `${spot.y - 8}%` }} onClick={() => openSpot(spot)} aria-label={`Explorar: ${spot.name}`}><i><Icon size={16}/></i><span>{spot.name}</span></button>; })}
+      {canInteract && !panel && performance === null && <button className="interact-prompt" style={{ left: `${player.x}%`, top: `${player.y - 17}%` }} onClick={interact}><kbd>E</kbd> {nearest.name}</button>}
     </div>
-    <header className="game-hud"><div className="game-logo"><span className="logo-star">✦</span><span><b>VELVET ROSE</b><small>BURLESQUE BAR · NATAL</small></span></div><div className="hud-memories"><BookHeart size={16}/><span>{memoriesFound.length}/3 lembranças</span></div></header>
+    <header className="game-hud"><div className="game-logo"><span className="logo-star">✦</span><span><b>VELVET ROSE</b><small>{room === "wardrobe" ? "CAMARIM · FIGURINO" : "BURLESQUE BAR · NATAL"}</small></span></div><div className="hud-memories"><BookHeart size={16}/><span>{memoriesFound.length}/3 lembranças</span></div></header>
     <aside className="game-note"><span className="note-light"/>{note}</aside>
-    <section className="movement-controls" aria-label="Controles de movimento"><button onClick={() => move(0, -4)} aria-label="Andar para cima"><ChevronUp/></button><div><button onClick={() => move(-4, 0)} aria-label="Andar para a esquerda"><ChevronLeft/></button><button className="control-center" onClick={interact} aria-label="Interagir">E</button><button onClick={() => move(4, 0)} aria-label="Andar para a direita"><ChevronRight/></button></div><button onClick={() => move(0, 4)} aria-label="Andar para baixo"><ChevronDown/></button></section>
+    <section inert={!!panel || performance !== null} className="movement-controls" aria-label="Controles de movimento"><button {...directionControl(0, -1)} aria-label="Andar para cima"><ChevronUp/></button><div><button {...directionControl(-1, 0)} aria-label="Andar para a esquerda"><ChevronLeft/></button><button className="control-center" onClick={interact} aria-label="Interagir">E</button><button {...directionControl(1, 0)} aria-label="Andar para a direita"><ChevronRight/></button></div><button {...directionControl(0, 1)} aria-label="Andar para baixo"><ChevronDown/></button></section>
+    {performance !== null && <button className="end-performance" onClick={endPerformance}>Encerrar apresentação · Esc</button>}
+    {performance !== null && <button className="applause-mute" onClick={() => setMuted(applauseAudio.current?.toggleMute() ?? false)} aria-pressed={muted}>{muted ? "Ativar som" : "Silenciar aplausos"}</button>}
+    <div className="character-actions"><button disabled={!!panel || performance !== null} onClick={() => animate("jumping", 650)}>Pular <kbd>ESPAÇO</kbd></button><button disabled={!!panel || performance !== null} onClick={() => animate("waving", 680)}>Acenar <kbd>Q</kbd></button></div>
     <div className="control-help">SETAS / WASD PARA ANDAR <span>·</span> E PARA INTERAGIR</div>
     {panel && <div className="game-overlay" onClick={event => { if (event.target === event.currentTarget) setPanel(null); }}><section className={`game-panel panel-${panel}`} role="dialog" aria-modal="true">
       <button className="panel-close" onClick={() => setPanel(null)} aria-label="Fechar"><X size={18}/></button>
       {panel === "music" && <><p className="panel-kicker"><Disc3 size={15}/> A JUKEBOX</p><h2>Escolhe a trilha</h2><div className="song-list">{songs.map(track => <button key={track.title} className={`song-choice ${song.title === track.title ? "selected" : ""}`} onClick={() => setSong(track)}><Music2 size={17}/><span><b>{track.title}</b><small>{track.artist}</small></span><span className="song-play">▶</span></button>)}</div><div className="audio-deck"><small>TOCANDO AGORA · {song.artist.toUpperCase()}</small><audio key={song.src} controls autoPlay preload="auto" src={song.src}>Seu navegador não suporta este áudio.</audio></div></>}
       {panel === "memories" && <><p className="panel-kicker"><BookHeart size={15}/> CAIXA DE LEMBRANÇAS</p><h2>Pedacinhos de vocês</h2><p className="panel-description">Cada cantinho guarda uma história boa. Escolhe uma pra revelar.</p><div className="memory-grid">{memories.map((memory, index) => <button key={memory.title} className={`memory-card ${memoriesFound.includes(index) ? "found" : ""}`} onClick={() => setMemoriesFound(current => current.includes(index) ? current : [...current, index])}><img src={memory.image} alt=""/><span>{memoriesFound.includes(index) ? memory.title : `Lembrança 0${index + 1}`}</span><small>{memoriesFound.includes(index) ? memory.text : "TOQUE PARA DESCOBRIR"}</small></button>)}</div></>}
-      {panel === "bartender" && <><p className="panel-kicker"><Martini size={15}/> NO BALCÃO</p><h2>O barman já viu vocês chegando</h2><div className={`bartender-scene ${served ? "shaking" : ""}`}><div className="mini-bartender"><span/><i/><b/></div><div className="mini-shaker">▰</div><div className="mini-glass">◢</div></div><p className="panel-description">“Pra primeira rodada, a casa sugere um <b>{["Velvet Kiss", "Purple Haze", "Rose Royale"][served % 3]}</b>.”</p><button className="serve-button" onClick={() => { setServed(value => value + 1); setNote("O barman está preparando mais um drink 🍸"); }}>Preparar um drink <Martini size={16}/></button></>}
-      {panel === "stage" && <><p className="panel-kicker"><Theater size={15}/> PALCO PRINCIPAL</p><h2>Um show só pra vocês</h2><div className="stage-mini"><span className="mini-pole"/><span className="mini-dancer">✦</span><span className="stage-curtain left"/><span className="stage-curtain right"/></div><p className="panel-description">Veludo, luzes violetas e uma apresentação burlesca cheia de charme. Pega um lugar pertinho do palco.</p><button className="serve-button" onClick={() => { setPanel(null); setNote("Vocês se acomodam pra curtir o espetáculo ✨"); }}>Sentar e assistir <Theater size={16}/></button></>}
+      {panel === "bartender" && <><p className="panel-kicker"><Martini size={15}/> NO BALCÃO</p><h2>O barman já viu vocês chegando</h2><div className={`bartender-scene ${served ? "shaking" : ""}`}><img className="bartender-portrait" src="/characters/bartender.png" alt="Barman preparando seu drink"/><div className="mini-shaker">▰</div><div className="mini-glass">◢</div></div><p className="panel-description">“Pra primeira rodada, a casa sugere um <b>{["Velvet Kiss", "Purple Haze", "Rose Royale"][served % 3]}</b>.”</p><button className="serve-button" onClick={() => { setServed(value => value + 1); setNote("O barman está preparando mais um drink 🍸"); }}>Preparar um drink <Martini size={16}/></button></>}
+      {panel === "stage" && <><p className="panel-kicker"><Theater size={15}/> PALCO PRINCIPAL</p><h2>Agora é a vez da Ester</h2><p className="panel-description">Uma coreografia só sua: entrada em cena, giros no pole, um movimento suspenso e a reverência final. Vista seu figurino favorito e deixe as luzes te acompanharem.</p><button className="serve-button" onClick={startPerformance}>Subir ao palco <Theater size={16}/></button></>}
     </section></div>}
   </main>;
 }

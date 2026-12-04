@@ -1,0 +1,12 @@
+{
+  "ester": {
+    "src": "/characters/ester-dance.png",
+    "width": 1774,
+    "height": 887
+  },
+  "ester-turbante": {
+    "src": "/characters/ester-turbante-dance.png",
+    "width": 1774,
+    "height": 887
+  }
+}
