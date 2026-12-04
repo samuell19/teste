@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import SamuelSprite from "./SamuelSprite.jsx";
 
 export function SecretDoor({ unlocked, unlocking }) {
   return <div className={`secret-door ${unlocked ? "is-unlocked" : "is-locked"} ${unlocking ? "is-unlocking" : ""}`} aria-hidden="true">
@@ -9,18 +10,6 @@ export function SecretDoor({ unlocked, unlocking }) {
     <span className="secret-door-mat"/>
     {unlocking && <span className="door-unlock-caption">Um novo caminho se abriu…</span>}
   </div>;
-}
-
-// Replace this isolated SVG when the user's final character sprite is available.
-function PartnerPlaceholder() {
-  return <svg viewBox="0 0 64 110" className="partner-sprite" shapeRendering="crispEdges" aria-hidden="true">
-    <path d="M17 9H45V19H50V40H14V18H17Z" fill="#382837"/><path d="M19 21H45V43H19Z" fill="#dba788"/><path d="M16 18H47V26H16Z" fill="#382837"/>
-    <path d="M23 30H27V34H23ZM37 30H41V34H37Z" fill="#2c1c31"/><path d="M28 39H37V42H28Z" fill="#a86470"/>
-    <path d="M26 43H38V51H26Z" fill="#dba788"/><path d="M15 50 26 46 32 52 38 46 49 50 53 77H11Z" fill="#3f3856"/><path d="M27 49 32 55 37 49 40 75H24Z" fill="#efdbbd"/>
-    <path d="M11 57H18V83H11ZM46 57H53V83H46Z" fill="#3f3856"/><path d="M11 81H18V88H11ZM46 81H53V88H46Z" fill="#dba788"/>
-    <path d="M19 76H31V102H19ZM34 76H46V102H34Z" fill="#242039"/><path d="M16 101H31V107H16ZM34 101H49V107H34Z" fill="#171323"/>
-    <path d="M39 58H44V63H39Z" fill="#ec97bd"/>
-  </svg>;
 }
 
 export function SecretCorridor({ song, near, arrived }) {
@@ -55,7 +44,7 @@ export function SecretCorridor({ song, near, arrived }) {
       {[230, 350, 470, 590, 710, 830, 950].map((x, i) => <g key={x}><path d={`M${x} 605H${x + 5}V617H${x}Z`} fill="#fff0c3"/><circle cx={x + 2} cy="602" r="3" fill="#ffc990"/><path d={`M${x + 15} ${557 + i % 2 * 7}l5 -3 4 3 -5 4Z`} fill="#d4789d"/></g>)}
       <text x="740" y="115" textAnchor="middle" fill="#ebc7d4" fontFamily="monospace" fontSize="19" letterSpacing="4">SÓ NÓS DOIS</text>
     </svg>
-    <div className="corridor-partner" style={{ left: "82%", top: "84%" }}><PartnerPlaceholder/><span>VOCÊ</span>{(near || arrived) && <div className="partner-whisper">{arrived ? "Ester… ♡" : "Eu estava te esperando…"}</div>}</div>
+    <div className="corridor-partner" style={{ left: "82%", top: "84%" }}><SamuelSprite animation={arrived ? "idle" : near ? "waving" : "waiting"}/><span>SAMUEL</span>{(near || arrived) && <div className="partner-whisper">{arrived ? "Ester… quer namorar comigo? ♡" : "Ester, vem cá…"}</div>}</div>
     <audio ref={audio} src={song.src} loop preload="none"/>
     {createPortal(<button className="corridor-music" aria-pressed={playing} onClick={() => {
       if (playing) { audio.current.pause(); setPlaying(false); }

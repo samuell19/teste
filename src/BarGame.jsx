@@ -23,7 +23,7 @@ const costumes = [
 
 const corridorSpots = [
   { id: "corridor-exit", name: "Voltar ao salão", x: 9, y: 85, type: "corridor-exit", icon: ChevronLeft },
-  { id: "partner", name: "Chegar mais perto", x: 75, y: 84, type: "partner", icon: Heart },
+  { id: "partner", name: "Samuel", x: 75, y: 84, type: "partner", icon: Heart },
 ];
 
 const spots = [
@@ -223,7 +223,7 @@ export default function BarGame() {
   const { player, setPlayer, motion, animate, directionControl } = usePlayerMovement(room, panel || performance !== null || unlocking);
   const [note, setNote] = useState("Uma noite só de vocês está começando…");
 
-  const activeSpots = room === "wardrobe" ? wardrobeSpots : room === "corridor" ? (arrived ? corridorSpots.filter(spot => spot.id !== "partner") : corridorSpots) : spots;
+  const activeSpots = room === "wardrobe" ? wardrobeSpots : room === "corridor" ? corridorSpots : spots;
   const nearest = useMemo(() => activeSpots.map(spot => ({ ...spot, distance: Math.hypot((spot.x - player.x) * .8, spot.y - player.y) })).sort((a, b) => a.distance - b.distance)[0], [player, activeSpots]);
   const canInteract = nearest?.distance < 22;
   const worldWidth = Math.max(viewport.width, Math.max(440, viewport.height) * 12 / 7);
@@ -274,8 +274,9 @@ export default function BarGame() {
       setRoom("bar"); setPlayer({ x: 15, y: 85 }); setNote("De volta ao salão. A sala reservada continua aberta."); return;
     }
     if (spot.type === "partner") {
-      setPlayer({ x: 76, y: 84 }); setArrived(true); animate("waving", 680);
-      setNote("Agora é com vocês dois. 💜"); return;
+      setPlayer({ x: 72, y: 84 }); setArrived(true); animate("waving", 680);
+      setPanel("proposal");
+      setNote("Samuel respira fundo e segura sua mão. 💜"); return;
     }
     if (spot.type === "wardrobe") {
       animate("waving", 700);
@@ -340,6 +341,8 @@ export default function BarGame() {
       <button className="panel-close" onClick={() => setPanel(null)} aria-label="Fechar"><X size={18}/></button>
       {panel === "locked-room" && <><p className="panel-kicker"><LockKeyhole size={15}/> SALA RESERVADA</p><h2>Ainda não é a hora…</h2><p className="panel-description">A porta está trancada. Do outro lado, uma luz baixinha escapa pela fechadura.</p><button className="serve-button" onClick={() => setPanel(null)}>Voltar ao salão</button></>}
       {panel === "invitation" && <><p className="panel-kicker"><DoorOpen size={15}/> UM RECADO DO BARMAN</p><h2>Uma porta se abriu para você…</h2><p className="panel-description">“Ester, a sala reservada está aberta. Tem alguém te esperando no fim do corredor. Acho que esse próximo momento merece ser só de vocês.”</p><button className="serve-button" onClick={() => setPanel(null)}>Vou até lá <Heart size={16}/></button></>}
+      {panel === "proposal" && <><p className="panel-kicker"><Heart size={15}/> UMA PERGUNTA DO SAMUEL</p><h2>Ester, quer namorar comigo?</h2><p className="panel-description">“Eu adoro dividir a vida com você. Quero continuar colecionando momentos, músicas e histórias ao seu lado. Você aceita?”</p><button className="serve-button" onClick={() => { setPanel("proposal-accepted"); setNote("Samuel sorri, aliviado e feliz. Agora é oficial. 💜"); }}>Sim, eu aceito! <Heart size={16}/></button></>}
+      {panel === "proposal-accepted" && <><p className="panel-kicker"><Heart size={15}/> AGORA É OFICIAL</p><h2>Samuel e Ester 💜</h2><p className="panel-description">Samuel te puxa para um abraço apertado. A noite no salão secreto virou uma lembrança só de vocês.</p><button className="serve-button" onClick={() => setPanel(null)}>Ficar juntinhos <Heart size={16}/></button></>}
       {panel === "music" && <><p className="panel-kicker"><Disc3 size={15}/> A JUKEBOX</p><h2>Escolhe a trilha</h2><div className="song-list">{songs.map(track => <button key={track.title} className={`song-choice ${song.title === track.title ? "selected" : ""}`} onClick={() => setSong(track)}><Music2 size={17}/><span><b>{track.title}</b><small>{track.artist}</small></span><span className="song-play">▶</span></button>)}</div><div className="audio-deck"><small>TOCANDO AGORA · {song.artist.toUpperCase()}</small><audio key={song.src} controls autoPlay preload="auto" src={song.src}>Seu navegador não suporta este áudio.</audio></div></>}
       {panel === "memories" && <><p className="panel-kicker"><BookHeart size={15}/> CAIXA DE LEMBRANÇAS</p><h2>Pedacinhos de vocês</h2><p className="panel-description">Cada cantinho guarda uma história boa. Escolhe uma pra revelar.</p><div className="memory-grid">{memories.map((memory, index) => <button key={memory.title} className={`memory-card ${memoriesFound.includes(index) ? "found" : ""}`} onClick={() => setMemoriesFound(current => current.includes(index) ? current : [...current, index])}><img src={memory.image} alt=""/><span>{memoriesFound.includes(index) ? memory.title : `Lembrança 0${index + 1}`}</span><small>{memoriesFound.includes(index) ? memory.text : "TOQUE PARA DESCOBRIR"}</small></button>)}</div></>}
       {panel === "bartender" && <><p className="panel-kicker"><Martini size={15}/> NO BALCÃO</p><h2>O barman já viu vocês chegando</h2><div className={`bartender-scene ${served ? "shaking" : ""}`}><img className="bartender-portrait" src="/characters/bartender.png" alt="Barman preparando seu drink"/><div className="mini-shaker">▰</div><div className="mini-glass">◢</div></div><p className="panel-description">“Pra primeira rodada, a casa sugere um <b>{["Velvet Kiss", "Purple Haze", "Rose Royale"][served % 3]}</b>.”</p><button className="serve-button" onClick={() => { setServed(value => value + 1); setNote("O barman está preparando mais um drink 🍸"); }}>Preparar um drink <Martini size={16}/></button></>}
