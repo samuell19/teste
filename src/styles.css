@@ -1,6 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
 
 :root { font-family:'DM Sans',sans-serif; color:#fbe7f7; background:#130c1c; font-synthesis:none; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; --pink:#f276c6; --lilac:#c99bea; --gold:#f4cf88; --deep:#160d21; }
+.world-hotspot.has-surprise>i { border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px #f4cf8877; }
+.memory-grid.has-next-memory { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.next-memory-card { display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;border-color:var(--gold);background:radial-gradient(ellipse at top,#613351,#281732);text-align:center; }
+.next-memory-icon { font-size:64px;line-height:1.2;color:var(--gold); }
+.panel-proposal { width:min(570px,94vw);background:radial-gradient(ellipse at top,#432643,#1c112b 75%);border-color:#d0a16e; }
+.next-memory { text-align:center; }
+.next-memory .panel-kicker { justify-content:center;font-size:12px; }
+.next-memory h2 { margin-right:0; }
+.memory-envelope { position:relative;display:grid;place-items:center;width:150px;height:100px;margin:32px auto;background:#63374f;border:2px solid #e3be94;box-shadow:5px 5px #120b1c; }
+.memory-envelope::before { position:absolute;top:0;left:0;right:0;height:55px;content:"";background:#86506c;clip-path:polygon(0 0,100% 0,50% 100%); }
+.memory-envelope span { z-index:1;margin-top:20px;font-size:36px;color:#ffe6c1; }
+.proposal-photo { width:min(220px,80%);margin:16px auto 20px;padding:8px 8px 12px;background:#f4dfce;color:#60394e;box-shadow:4px 5px #100917;transform:rotate(-3deg); }
+.proposal-photo img { display:block;width:100%;max-height:190px;object-fit:cover; }
+.proposal-photo figcaption { margin-top:8px;font:13px 'Pixelify Sans',sans-serif; }
+.proposal-letter { animation:finale-appear .6s ease-out both; }
+.proposal-letter>p { margin:14px auto;max-width:390px;font-size:16px;line-height:1.7;color:#ead4e5; }
+.proposal-letter .serve-button { margin-top:24px; }
+.game-panel .proposal-question h2 { margin:20px 0;color:#ffe3b3;font-size:clamp(27px,6vw,38px);line-height:1.25; }
+.proposal-question .proposal-whisper { color:#c6a7c9;font-size:13px; }
+.proposal-heart { display:block;color:#f5a2d0;font-size:48px;line-height:1; }
+.proposal-music { display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:24px auto 0;background:transparent;color:#d6b3d0;font-size:11px; }
+.proposal-music small { width:100%;font-size:10px;color:#a98cb6; }
 * { box-sizing:border-box; }
 html,body,#root { width:100%;height:100%;margin:0; }
 body { overflow:clip; }

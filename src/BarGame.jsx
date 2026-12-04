@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createApplauseAudio } from "./applauseAudio.js";
+import NextMemory from "./NextMemory.jsx";
 import StagePerformance from "./StagePerformance.jsx";
 import usePlayerMovement from "./usePlayerMovement.js";
 import GirlSprite from "./EsterSprite.jsx";
@@ -201,6 +202,8 @@ export default function BarGame() {
   const [panel, setPanel] = useState(null);
   const [song, setSong] = useState(songs[0]);
   const [memoriesFound, setMemoriesFound] = useState([]);
+  const [nextMemoryUnlocked, setNextMemoryUnlocked] = useState(false);
+  const [nextMemoryRead, setNextMemoryRead] = useState(false);
   const [performance, setPerformance] = useState(null);
   const [applauding, setApplauding] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -218,12 +221,16 @@ export default function BarGame() {
   const worldWidth = Math.max(viewport.width, Math.max(440, viewport.height) * 12 / 7);
   const cameraLeft = Math.min(0, Math.max(viewport.width - worldWidth, viewport.width / 2 - player.x / 100 * worldWidth));
 
-  const endPerformance = () => {
+  const endPerformance = (completed = false) => {
     setApplauding(false);
     applauseAudio.current?.stop();
     setPerformance(null);
     setPlayer({ x: 53, y: 70 });
-    setNote("Aplausos para a Ester! O palco está livre novamente ✨");
+    if (completed) {
+      setNextMemoryUnlocked(true);
+      setPanel("invitation");
+      setNote("O barman chama: Ester, deixaram uma coisa para você na cabine…");
+    } else setNote("O palco está livre. Você pode se apresentar de novo quando quiser ✨");
   };
   const startPerformance = () => {
     applauseAudio.current?.dispose();
@@ -284,22 +291,24 @@ export default function BarGame() {
       {room === "wardrobe" ? <WardrobeScenery costume={costume}/> : <BarScenery />}
       <div className="room-shade" />
       {room === "bar" && <BarAtmosphere applauding={applauding}/>}
-      {performance !== null && <StagePerformance costume={costume} onComplete={endPerformance} onApplause={startApplause}/>}
+      {performance !== null && <StagePerformance costume={costume} onComplete={() => endPerformance(true)} onApplause={startApplause}/>}
       <div hidden={performance !== null} className="bar-girl" style={{ left: `${player.x}%`, top: `${player.y}%`, zIndex: Math.round(player.y * 10) }}><GirlSprite costume={costume} animation={panel ? "waiting" : motion}/><span>ESTER</span></div>
-      {performance === null && activeSpots.map(spot => { const Icon = spot.icon; const near = nearest?.id === spot.id && canInteract; return <button key={spot.id} className={`world-hotspot ${near ? "is-near" : ""}`} style={{ left: `${spot.x}%`, top: `${spot.y - 8}%` }} onClick={() => openSpot(spot)} aria-label={`Explorar: ${spot.name}`}><i><Icon size={16}/></i><span>{spot.name}</span></button>; })}
+      {performance === null && activeSpots.map(spot => { const Icon = spot.icon; const near = nearest?.id === spot.id && canInteract; return <button key={spot.id} className={`world-hotspot ${near ? "is-near" : ""} ${spot.id === "memories" && nextMemoryUnlocked && !nextMemoryRead ? "has-surprise" : ""}`} style={{ left: `${spot.x}%`, top: `${spot.y - 8}%` }} onClick={() => openSpot(spot)} aria-label={`Explorar: ${spot.name}`}><i><Icon size={16}/></i><span>{spot.name}</span></button>; })}
       {canInteract && !panel && performance === null && <button className="interact-prompt" style={{ left: `${player.x}%`, top: `${player.y - 17}%` }} onClick={interact}><kbd>E</kbd> {nearest.name}</button>}
     </div>
-    <header className="game-hud"><div className="game-logo"><span className="logo-star">✦</span><span><b>VELVET ROSE</b><small>{room === "wardrobe" ? "CAMARIM · FIGURINO" : "BURLESQUE BAR · NATAL"}</small></span></div><div className="hud-memories"><BookHeart size={16}/><span>{memoriesFound.length}/3 lembranças</span></div></header>
+    <header className="game-hud"><div className="game-logo"><span className="logo-star">✦</span><span><b>VELVET ROSE</b><small>{room === "wardrobe" ? "CAMARIM · FIGURINO" : "BURLESQUE BAR · NATAL"}</small></span></div><div className="hud-memories"><BookHeart size={16}/><span>{memoriesFound.length + (nextMemoryRead ? 1 : 0)}/{nextMemoryUnlocked ? 4 : 3} lembranças</span></div></header>
     <aside className="game-note"><span className="note-light"/>{note}</aside>
     <section inert={!!panel || performance !== null} className="movement-controls" aria-label="Controles de movimento"><button {...directionControl(0, -1)} aria-label="Andar para cima"><ChevronUp/></button><div><button {...directionControl(-1, 0)} aria-label="Andar para a esquerda"><ChevronLeft/></button><button className="control-center" onClick={interact} aria-label="Interagir">E</button><button {...directionControl(1, 0)} aria-label="Andar para a direita"><ChevronRight/></button></div><button {...directionControl(0, 1)} aria-label="Andar para baixo"><ChevronDown/></button></section>
-    {performance !== null && <button className="end-performance" onClick={endPerformance}>Encerrar apresentação · Esc</button>}
+    {performance !== null && <button className="end-performance" onClick={() => endPerformance()}>Encerrar apresentação · Esc</button>}
     {performance !== null && <button className="applause-mute" onClick={() => setMuted(applauseAudio.current?.toggleMute() ?? false)} aria-pressed={muted}>{muted ? "Ativar som" : "Silenciar aplausos"}</button>}
     <div className="character-actions"><button disabled={!!panel || performance !== null} onClick={() => animate("jumping", 650)}>Pular <kbd>ESPAÇO</kbd></button><button disabled={!!panel || performance !== null} onClick={() => animate("waving", 680)}>Acenar <kbd>Q</kbd></button></div>
     <div className="control-help">SETAS / WASD PARA ANDAR <span>·</span> E PARA INTERAGIR</div>
     {panel && <div className="game-overlay" onClick={event => { if (event.target === event.currentTarget) setPanel(null); }}><section className={`game-panel panel-${panel}`} role="dialog" aria-modal="true">
       <button className="panel-close" onClick={() => setPanel(null)} aria-label="Fechar"><X size={18}/></button>
+      {panel === "invitation" && <><p className="panel-kicker"><BookHeart size={15}/> UM RECADO DO BARMAN</p><h2>A noite ainda tem uma surpresa…</h2><p className="panel-description">“Ester, deixaram uma coisa para você na cabine. Acho que essa lembrança merece um cantinho só de vocês.”</p><button className="serve-button" onClick={() => { setPlayer({ x: 30, y: 74 }); setPanel("memories"); }}>Ir à cabine <BookHeart size={16}/></button></>}
+      {panel === "proposal" && <NextMemory song={song} onReveal={() => setNextMemoryRead(true)}/>}
       {panel === "music" && <><p className="panel-kicker"><Disc3 size={15}/> A JUKEBOX</p><h2>Escolhe a trilha</h2><div className="song-list">{songs.map(track => <button key={track.title} className={`song-choice ${song.title === track.title ? "selected" : ""}`} onClick={() => setSong(track)}><Music2 size={17}/><span><b>{track.title}</b><small>{track.artist}</small></span><span className="song-play">▶</span></button>)}</div><div className="audio-deck"><small>TOCANDO AGORA · {song.artist.toUpperCase()}</small><audio key={song.src} controls autoPlay preload="auto" src={song.src}>Seu navegador não suporta este áudio.</audio></div></>}
-      {panel === "memories" && <><p className="panel-kicker"><BookHeart size={15}/> CAIXA DE LEMBRANÇAS</p><h2>Pedacinhos de vocês</h2><p className="panel-description">Cada cantinho guarda uma história boa. Escolhe uma pra revelar.</p><div className="memory-grid">{memories.map((memory, index) => <button key={memory.title} className={`memory-card ${memoriesFound.includes(index) ? "found" : ""}`} onClick={() => setMemoriesFound(current => current.includes(index) ? current : [...current, index])}><img src={memory.image} alt=""/><span>{memoriesFound.includes(index) ? memory.title : `Lembrança 0${index + 1}`}</span><small>{memoriesFound.includes(index) ? memory.text : "TOQUE PARA DESCOBRIR"}</small></button>)}</div></>}
+      {panel === "memories" && <><p className="panel-kicker"><BookHeart size={15}/> CAIXA DE LEMBRANÇAS</p><h2>Pedacinhos de vocês</h2><p className="panel-description">Cada cantinho guarda uma história boa. Escolhe uma pra revelar.</p><div className={`memory-grid ${nextMemoryUnlocked ? "has-next-memory" : ""}`}>{memories.map((memory, index) => <button key={memory.title} className={`memory-card ${memoriesFound.includes(index) ? "found" : ""}`} onClick={() => setMemoriesFound(current => current.includes(index) ? current : [...current, index])}><img src={memory.image} alt=""/><span>{memoriesFound.includes(index) ? memory.title : `Lembrança 0${index + 1}`}</span><small>{memoriesFound.includes(index) ? memory.text : "TOQUE PARA DESCOBRIR"}</small></button>)}{nextMemoryUnlocked && <button className="memory-card next-memory-card" onClick={() => setPanel("proposal")}><span className="next-memory-icon" aria-hidden="true">♡</span><span>A próxima memória</span><small>{nextMemoryRead ? "UMA HISTÓRIA NOSSA" : "DEIXARAM ISSO PARA VOCÊ"}</small></button>}</div></>}
       {panel === "bartender" && <><p className="panel-kicker"><Martini size={15}/> NO BALCÃO</p><h2>O barman já viu vocês chegando</h2><div className={`bartender-scene ${served ? "shaking" : ""}`}><img className="bartender-portrait" src="/characters/bartender.png" alt="Barman preparando seu drink"/><div className="mini-shaker">▰</div><div className="mini-glass">◢</div></div><p className="panel-description">“Pra primeira rodada, a casa sugere um <b>{["Velvet Kiss", "Purple Haze", "Rose Royale"][served % 3]}</b>.”</p><button className="serve-button" onClick={() => { setServed(value => value + 1); setNote("O barman está preparando mais um drink 🍸"); }}>Preparar um drink <Martini size={16}/></button></>}
       {panel === "stage" && <><p className="panel-kicker"><Theater size={15}/> PALCO PRINCIPAL</p><h2>Agora é a vez da Ester</h2><p className="panel-description">Uma coreografia só sua: entrada em cena, giros no pole, um movimento suspenso e a reverência final. Vista seu figurino favorito e deixe as luzes te acompanharem.</p><button className="serve-button" onClick={startPerformance}>Subir ao palco <Theater size={16}/></button></>}
     </section></div>}
