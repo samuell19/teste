@@ -9,8 +9,8 @@ export function advancePlayer(position, dx, dy, seconds, room) {
   const length = Math.hypot(dx, dy) || 1;
   const distance = 168 * seconds;
   return {
-    x: Math.max(5, Math.min(95, position.x + dx / length * distance / 12)),
-    y: Math.max(room === "wardrobe" ? 65 : 67, Math.min(91, position.y + dy / length * distance / 7)),
+    x: Math.max(room === "corridor" ? 8 : 5, Math.min(room === "corridor" ? 88 : 95, position.x + dx / length * distance / 12)),
+    y: Math.max(room === "corridor" ? 80 : room === "wardrobe" ? 65 : 67, Math.min(room === "corridor" ? 89 : 91, position.y + dy / length * distance / 7)),
   };
 }
 

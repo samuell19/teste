@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createApplauseAudio } from "./applauseAudio.js";
-import NextMemory from "./NextMemory.jsx";
+import { SecretDoor, SecretCorridor } from "./SecretRoom.jsx";
 import StagePerformance from "./StagePerformance.jsx";
 import usePlayerMovement from "./usePlayerMovement.js";
 import GirlSprite from "./EsterSprite.jsx";
-import { BookHeart, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Martini, Music2, Shirt, Theater, X } from "lucide-react";
+import { BookHeart, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Martini, Music2, Shirt, Theater, LockKeyhole, DoorOpen, Heart, X } from "lucide-react";
 
 const memories = [
   { image: "/memoria-lado-a-lado.png", title: "Sempre do seu lado", text: "Até nos dias de cólica: plantão do carinho ativado 🐺" },
@@ -21,7 +21,13 @@ const costumes = [
   { id: "ester-turbante", name: "Ester · Fantasia", description: "Turbante rosa, fantasia e meia-calça clara.", sprite: "/characters/ester-turbante.png", top: "#ed608c", bottom: "#e3d6dd", shoes: "#dd416a", trim: "#ffe1b2" },
 ];
 
+const corridorSpots = [
+  { id: "corridor-exit", name: "Voltar ao salão", x: 9, y: 85, type: "corridor-exit", icon: ChevronLeft },
+  { id: "partner", name: "Chegar mais perto", x: 75, y: 84, type: "partner", icon: Heart },
+];
+
 const spots = [
+  { id: "secret", name: "Sala reservada", x: 7, y: 85, type: "secret", icon: LockKeyhole },
   { id: "jukebox", name: "Jukebox", x: 12, y: 73, type: "music", icon: Music2 },
   { id: "memories", name: "Cabine das memórias", x: 30, y: 74, type: "memories", icon: BookHeart },
   { id: "stage", name: "Palco burlesco", x: 53, y: 69, type: "stage", icon: Theater },
@@ -202,8 +208,10 @@ export default function BarGame() {
   const [panel, setPanel] = useState(null);
   const [song, setSong] = useState(songs[0]);
   const [memoriesFound, setMemoriesFound] = useState([]);
-  const [nextMemoryUnlocked, setNextMemoryUnlocked] = useState(false);
-  const [nextMemoryRead, setNextMemoryRead] = useState(false);
+  const [secretUnlocked, setSecretUnlocked] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const [arrived, setArrived] = useState(false);
+
   const [performance, setPerformance] = useState(null);
   const [applauding, setApplauding] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -212,26 +220,37 @@ export default function BarGame() {
   const startApplause = useCallback(() => { setApplauding(true); applauseAudio.current?.play(); }, []);
   const [served, setServed] = useState(0);
   const [costume, setCostume] = useState(costumes[0]);
-  const { player, setPlayer, motion, animate, directionControl } = usePlayerMovement(room, panel || performance !== null);
+  const { player, setPlayer, motion, animate, directionControl } = usePlayerMovement(room, panel || performance !== null || unlocking);
   const [note, setNote] = useState("Uma noite só de vocês está começando…");
 
-  const activeSpots = room === "wardrobe" ? wardrobeSpots : spots;
+  const activeSpots = room === "wardrobe" ? wardrobeSpots : room === "corridor" ? (arrived ? corridorSpots.filter(spot => spot.id !== "partner") : corridorSpots) : spots;
   const nearest = useMemo(() => activeSpots.map(spot => ({ ...spot, distance: Math.hypot((spot.x - player.x) * .8, spot.y - player.y) })).sort((a, b) => a.distance - b.distance)[0], [player, activeSpots]);
   const canInteract = nearest?.distance < 22;
   const worldWidth = Math.max(viewport.width, Math.max(440, viewport.height) * 12 / 7);
-  const cameraLeft = Math.min(0, Math.max(viewport.width - worldWidth, viewport.width / 2 - player.x / 100 * worldWidth));
+  const cameraLeft = Math.min(0, Math.max(viewport.width - worldWidth, viewport.width / 2 - (unlocking ? 7 : player.x) / 100 * worldWidth));
 
   const endPerformance = (completed = false) => {
     setApplauding(false);
     applauseAudio.current?.stop();
     setPerformance(null);
     setPlayer({ x: 53, y: 70 });
-    if (completed) {
-      setNextMemoryUnlocked(true);
-      setPanel("invitation");
-      setNote("O barman chama: Ester, deixaram uma coisa para você na cabine…");
-    } else setNote("O palco está livre. Você pode se apresentar de novo quando quiser ✨");
+    if (completed && !secretUnlocked) {
+      setSecretUnlocked(true);
+      setUnlocking(true);
+      setNote("Ouvimos uma fechadura… A sala reservada está se abrindo ✨");
+    } else setNote(completed ? "O barman aponta para a sala reservada: tem alguém te esperando lá…" : "O palco está livre. Você pode se apresentar de novo quando quiser ✨");
   };
+  useEffect(() => {
+    if (!unlocking) return;
+    const timer = setTimeout(() => {
+      setUnlocking(false);
+      setPlayer({ x: 15, y: 85 });
+      setPanel("invitation");
+      setNote("Ester, a sala reservada está aberta. Tem alguém te esperando lá…");
+    }, 3200);
+    return () => clearTimeout(timer);
+  }, [unlocking, setPlayer]);
+
   const startPerformance = () => {
     applauseAudio.current?.dispose();
     applauseAudio.current = createApplauseAudio();
@@ -244,7 +263,20 @@ export default function BarGame() {
   };
 
   const openSpot = spot => {
-    if (performance !== null) return;
+    if (performance !== null || unlocking) return;
+    if (spot.type === "secret") {
+      if (!secretUnlocked) { setPanel("locked-room"); return; }
+      setRoom("corridor"); setPanel(null); setPlayer({ x: 18, y: 84 });
+      setNote("Um caminho de luzes… Vá até quem está te esperando no fim do corredor. ♡");
+      return;
+    }
+    if (spot.type === "corridor-exit") {
+      setRoom("bar"); setPlayer({ x: 15, y: 85 }); setNote("De volta ao salão. A sala reservada continua aberta."); return;
+    }
+    if (spot.type === "partner") {
+      setPlayer({ x: 76, y: 84 }); setArrived(true); animate("waving", 680);
+      setNote("Agora é com vocês dois. 💜"); return;
+    }
     if (spot.type === "wardrobe") {
       animate("waving", 700);
       setRoom("wardrobe");
@@ -278,37 +310,38 @@ export default function BarGame() {
 
   useEffect(() => {
     const keydown = event => {
+      if (unlocking) return;
       if (performance !== null) { if (event.key === "Escape") endPerformance(); return; }
       if (panel) { if (event.key === "Escape") setPanel(null); return; }
       if (!event.repeat && (event.key.toLowerCase() === "e" || event.key === "Enter")) { event.preventDefault(); interact(); }
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [panel, player, canInteract, nearest, room, performance]);
+  }, [panel, player, canInteract, nearest, room, performance, unlocking]);
 
-  return <main className={`burlesque-game ${performance !== null ? "is-performing" : ""} ${applauding ? "is-applauding" : ""}`}>
+  return <main className={`burlesque-game ${performance !== null ? "is-performing" : ""} ${applauding ? "is-applauding" : ""} ${unlocking ? "is-unlocking-room" : ""} ${room === "corridor" && arrived ? "is-meeting" : ""}`}>
     <div className="room-world" style={{ width: worldWidth, left: cameraLeft }}>
-      {room === "wardrobe" ? <WardrobeScenery costume={costume}/> : <BarScenery />}
+      {room === "wardrobe" ? <WardrobeScenery costume={costume}/> : room === "corridor" ? <SecretCorridor song={song} near={player.x > 62} arrived={arrived}/> : <BarScenery />}
       <div className="room-shade" />
-      {room === "bar" && <BarAtmosphere applauding={applauding}/>}
+      {room === "bar" && <><BarAtmosphere applauding={applauding}/><SecretDoor unlocked={secretUnlocked} unlocking={unlocking}/></>}
       {performance !== null && <StagePerformance costume={costume} onComplete={() => endPerformance(true)} onApplause={startApplause}/>}
-      <div hidden={performance !== null} className="bar-girl" style={{ left: `${player.x}%`, top: `${player.y}%`, zIndex: Math.round(player.y * 10) }}><GirlSprite costume={costume} animation={panel ? "waiting" : motion}/><span>ESTER</span></div>
-      {performance === null && activeSpots.map(spot => { const Icon = spot.icon; const near = nearest?.id === spot.id && canInteract; return <button key={spot.id} className={`world-hotspot ${near ? "is-near" : ""} ${spot.id === "memories" && nextMemoryUnlocked && !nextMemoryRead ? "has-surprise" : ""}`} style={{ left: `${spot.x}%`, top: `${spot.y - 8}%` }} onClick={() => openSpot(spot)} aria-label={`Explorar: ${spot.name}`}><i><Icon size={16}/></i><span>{spot.name}</span></button>; })}
-      {canInteract && !panel && performance === null && <button className="interact-prompt" style={{ left: `${player.x}%`, top: `${player.y - 17}%` }} onClick={interact}><kbd>E</kbd> {nearest.name}</button>}
+      <div hidden={performance !== null || unlocking} className="bar-girl" style={{ left: `${player.x}%`, top: `${player.y}%`, zIndex: Math.round(player.y * 10) }}><GirlSprite costume={costume} animation={panel ? "waiting" : motion}/><span>ESTER</span></div>
+      {performance === null && !unlocking && activeSpots.map(spot => { const Icon = spot.id === "secret" && secretUnlocked ? DoorOpen : spot.icon; const near = nearest?.id === spot.id && canInteract; return <button key={spot.id} className={`world-hotspot ${near ? "is-near" : ""} ${spot.id === "secret" && secretUnlocked ? "has-surprise" : ""}`} style={{ left: `${spot.x}%`, top: `${spot.y - 8}%` }} onClick={() => openSpot(spot)} aria-label={`Explorar: ${spot.name}`}><i><Icon size={16}/></i><span>{spot.name}</span></button>; })}
+      {canInteract && !panel && performance === null && !unlocking && <button className="interact-prompt" style={{ left: `${player.x}%`, top: `${player.y - 17}%` }} onClick={interact}><kbd>E</kbd> {nearest.name}</button>}
     </div>
-    <header className="game-hud"><div className="game-logo"><span className="logo-star">✦</span><span><b>VELVET ROSE</b><small>{room === "wardrobe" ? "CAMARIM · FIGURINO" : "BURLESQUE BAR · NATAL"}</small></span></div><div className="hud-memories"><BookHeart size={16}/><span>{memoriesFound.length + (nextMemoryRead ? 1 : 0)}/{nextMemoryUnlocked ? 4 : 3} lembranças</span></div></header>
+    <header className="game-hud"><div className="game-logo"><span className="logo-star">✦</span><span><b>VELVET ROSE</b><small>{room === "wardrobe" ? "CAMARIM · FIGURINO" : room === "corridor" ? "SALA RESERVADA" : "BURLESQUE BAR · NATAL"}</small></span></div><div className="hud-memories"><BookHeart size={16}/><span>{memoriesFound.length}/3 lembranças</span></div></header>
     <aside className="game-note"><span className="note-light"/>{note}</aside>
-    <section inert={!!panel || performance !== null} className="movement-controls" aria-label="Controles de movimento"><button {...directionControl(0, -1)} aria-label="Andar para cima"><ChevronUp/></button><div><button {...directionControl(-1, 0)} aria-label="Andar para a esquerda"><ChevronLeft/></button><button className="control-center" onClick={interact} aria-label="Interagir">E</button><button {...directionControl(1, 0)} aria-label="Andar para a direita"><ChevronRight/></button></div><button {...directionControl(0, 1)} aria-label="Andar para baixo"><ChevronDown/></button></section>
+    <section inert={!!panel || performance !== null || unlocking} className="movement-controls" aria-label="Controles de movimento"><button {...directionControl(0, -1)} aria-label="Andar para cima"><ChevronUp/></button><div><button {...directionControl(-1, 0)} aria-label="Andar para a esquerda"><ChevronLeft/></button><button className="control-center" onClick={interact} aria-label="Interagir">E</button><button {...directionControl(1, 0)} aria-label="Andar para a direita"><ChevronRight/></button></div><button {...directionControl(0, 1)} aria-label="Andar para baixo"><ChevronDown/></button></section>
     {performance !== null && <button className="end-performance" onClick={() => endPerformance()}>Encerrar apresentação · Esc</button>}
     {performance !== null && <button className="applause-mute" onClick={() => setMuted(applauseAudio.current?.toggleMute() ?? false)} aria-pressed={muted}>{muted ? "Ativar som" : "Silenciar aplausos"}</button>}
     <div className="character-actions"><button disabled={!!panel || performance !== null} onClick={() => animate("jumping", 650)}>Pular <kbd>ESPAÇO</kbd></button><button disabled={!!panel || performance !== null} onClick={() => animate("waving", 680)}>Acenar <kbd>Q</kbd></button></div>
     <div className="control-help">SETAS / WASD PARA ANDAR <span>·</span> E PARA INTERAGIR</div>
     {panel && <div className="game-overlay" onClick={event => { if (event.target === event.currentTarget) setPanel(null); }}><section className={`game-panel panel-${panel}`} role="dialog" aria-modal="true">
       <button className="panel-close" onClick={() => setPanel(null)} aria-label="Fechar"><X size={18}/></button>
-      {panel === "invitation" && <><p className="panel-kicker"><BookHeart size={15}/> UM RECADO DO BARMAN</p><h2>A noite ainda tem uma surpresa…</h2><p className="panel-description">“Ester, deixaram uma coisa para você na cabine. Acho que essa lembrança merece um cantinho só de vocês.”</p><button className="serve-button" onClick={() => { setPlayer({ x: 30, y: 74 }); setPanel("memories"); }}>Ir à cabine <BookHeart size={16}/></button></>}
-      {panel === "proposal" && <NextMemory song={song} onReveal={() => setNextMemoryRead(true)}/>}
+      {panel === "locked-room" && <><p className="panel-kicker"><LockKeyhole size={15}/> SALA RESERVADA</p><h2>Ainda não é a hora…</h2><p className="panel-description">A porta está trancada. Do outro lado, uma luz baixinha escapa pela fechadura.</p><button className="serve-button" onClick={() => setPanel(null)}>Voltar ao salão</button></>}
+      {panel === "invitation" && <><p className="panel-kicker"><DoorOpen size={15}/> UM RECADO DO BARMAN</p><h2>Uma porta se abriu para você…</h2><p className="panel-description">“Ester, a sala reservada está aberta. Tem alguém te esperando no fim do corredor. Acho que esse próximo momento merece ser só de vocês.”</p><button className="serve-button" onClick={() => setPanel(null)}>Vou até lá <Heart size={16}/></button></>}
       {panel === "music" && <><p className="panel-kicker"><Disc3 size={15}/> A JUKEBOX</p><h2>Escolhe a trilha</h2><div className="song-list">{songs.map(track => <button key={track.title} className={`song-choice ${song.title === track.title ? "selected" : ""}`} onClick={() => setSong(track)}><Music2 size={17}/><span><b>{track.title}</b><small>{track.artist}</small></span><span className="song-play">▶</span></button>)}</div><div className="audio-deck"><small>TOCANDO AGORA · {song.artist.toUpperCase()}</small><audio key={song.src} controls autoPlay preload="auto" src={song.src}>Seu navegador não suporta este áudio.</audio></div></>}
-      {panel === "memories" && <><p className="panel-kicker"><BookHeart size={15}/> CAIXA DE LEMBRANÇAS</p><h2>Pedacinhos de vocês</h2><p className="panel-description">Cada cantinho guarda uma história boa. Escolhe uma pra revelar.</p><div className={`memory-grid ${nextMemoryUnlocked ? "has-next-memory" : ""}`}>{memories.map((memory, index) => <button key={memory.title} className={`memory-card ${memoriesFound.includes(index) ? "found" : ""}`} onClick={() => setMemoriesFound(current => current.includes(index) ? current : [...current, index])}><img src={memory.image} alt=""/><span>{memoriesFound.includes(index) ? memory.title : `Lembrança 0${index + 1}`}</span><small>{memoriesFound.includes(index) ? memory.text : "TOQUE PARA DESCOBRIR"}</small></button>)}{nextMemoryUnlocked && <button className="memory-card next-memory-card" onClick={() => setPanel("proposal")}><span className="next-memory-icon" aria-hidden="true">♡</span><span>A próxima memória</span><small>{nextMemoryRead ? "UMA HISTÓRIA NOSSA" : "DEIXARAM ISSO PARA VOCÊ"}</small></button>}</div></>}
+      {panel === "memories" && <><p className="panel-kicker"><BookHeart size={15}/> CAIXA DE LEMBRANÇAS</p><h2>Pedacinhos de vocês</h2><p className="panel-description">Cada cantinho guarda uma história boa. Escolhe uma pra revelar.</p><div className="memory-grid">{memories.map((memory, index) => <button key={memory.title} className={`memory-card ${memoriesFound.includes(index) ? "found" : ""}`} onClick={() => setMemoriesFound(current => current.includes(index) ? current : [...current, index])}><img src={memory.image} alt=""/><span>{memoriesFound.includes(index) ? memory.title : `Lembrança 0${index + 1}`}</span><small>{memoriesFound.includes(index) ? memory.text : "TOQUE PARA DESCOBRIR"}</small></button>)}</div></>}
       {panel === "bartender" && <><p className="panel-kicker"><Martini size={15}/> NO BALCÃO</p><h2>O barman já viu vocês chegando</h2><div className={`bartender-scene ${served ? "shaking" : ""}`}><img className="bartender-portrait" src="/characters/bartender.png" alt="Barman preparando seu drink"/><div className="mini-shaker">▰</div><div className="mini-glass">◢</div></div><p className="panel-description">“Pra primeira rodada, a casa sugere um <b>{["Velvet Kiss", "Purple Haze", "Rose Royale"][served % 3]}</b>.”</p><button className="serve-button" onClick={() => { setServed(value => value + 1); setNote("O barman está preparando mais um drink 🍸"); }}>Preparar um drink <Martini size={16}/></button></>}
       {panel === "stage" && <><p className="panel-kicker"><Theater size={15}/> PALCO PRINCIPAL</p><h2>Agora é a vez da Ester</h2><p className="panel-description">Uma coreografia só sua: entrada em cena, giros no pole, um movimento suspenso e a reverência final. Vista seu figurino favorito e deixe as luzes te acompanharem.</p><button className="serve-button" onClick={startPerformance}>Subir ao palco <Theater size={16}/></button></>}
     </section></div>}
